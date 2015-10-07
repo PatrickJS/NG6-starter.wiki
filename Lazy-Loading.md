@@ -1,25 +1,25 @@
-With the help of `webpack` and `ocLazyLoad`, you can easily bundle your app by component, loading only what is needed when it is needed. Consider an alternative `home.js`
+With the help of `webpack` and `ocLazyLoad`, you can easily bundle your app by component, loading only what is needed when it is needed. Consider an adapted `about.js`
 
 ```js
 import angular from 'angular';
 import uiRouter from 'angular-ui-router';
+import ocLazyLoad from 'oclazyload';
 
-let homeModule = angular.module('home', [
-  uiRouter
+let aboutModule = angular.module('about', [
+  uiRouter,
+  ocLazyLoad
 ])
 
-.config(($stateProvider, $urlRouterProvider, $compileProvider) => {
-  $urlRouterProvider.otherwise('/');
-
+.config(($stateProvider, $compileProvider) => {
    $stateProvider
-    .state('home', {
-      url: '/',
-      template: '<home></home>',
+    .state('about', {
+      url: '/about',
+      template: '<about></about>',
 
-      // Lazy load homeComponent
+      // Lazy load this component
       resolve: {
-        loadComponent: ($q, $rootScope) => {
-          let deferred = $q.defer();
+        loadComponent: ($q, $ocLazyLoad) => {
+          var deferred = $q.defer();
 
           // Webpack will define a code-split point for all requires in this callback
           // This will effectively bundle this entire module into a single file
@@ -28,21 +28,30 @@ let homeModule = angular.module('home', [
 
             // Require our modules
             // This replaces the `import` statements from above
-            let component = require('./home.component');
+            let something = require('./about.something');
+            // .. any other dependencies
+            let component = require('./about.component');
+
+            // Inject all dependencies into our module
+            // This replaces adding them to the original angular.module dependency array
+            $ocLazyLoad.inject([
+              something.name
+            // .. any other dependencies
+            ])
 
             // Register the component so the template recognizes it
-            $compileProvider.directive('home', component);
+            .then(() => $compileProvider.directive('about', component))
 
             // Continue the state transition
-            deferred.resolve();
+            .then(deferred.resolve);
 
-          }, 'home') // Name our bundle. Need to change webpack config output.filename = '[home].js'
+          }, 'about'); // Name our bundle so it shows up pretty in the network tab
 
-          return deferred.promise;
+          return deferred.promise
         }
       }
     });
 });
 
-export default homeModule;
+export default aboutModule;
 ```
