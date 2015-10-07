@@ -1,4 +1,6 @@
-With the help of `webpack` and `ocLazyLoad`, you can easily bundle your app by component, loading only what is needed when it is needed. Consider an adapted `about.js`
+With the help of `webpack` and `ocLazyLoad`, you can easily bundle your app by component, loading only what is needed when it is needed. 
+
+Consider an adapted `about.js`
 
 ```js
 import angular from 'angular';
