@@ -20,6 +20,7 @@ Now that we added code splitting point in "home.js" and lazy loaded "posts" and 
 
 To solve this problem we could use the Future State feature provided by [ui-router-extras](https://github.com/christopherthielen/ui-router-extras) to implement the lazy loading of states with a few lines of code:
 
+```js
     // home.js
     
     import angular from 'angular';
@@ -84,4 +85,4 @@ To solve this problem we could use the Future State feature provided by [ui-rout
     .name;
     
     export default homeModule;
-
+```
